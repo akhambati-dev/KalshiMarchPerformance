@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kalshi – March 2026 Campaign Performance</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chartjs-plugin-datalabels/2.2.0/chartjs-plugin-datalabels.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #f5f4f0; color: #1a1a18; font-size: 14px; }
+  .page { max-width: 1100px; margin: 0 auto; padding: 24px 20px; }
+  h1 { font-size: 20px; font-weight: 600; margin-bottom: 4px; }
+  .subtitle { font-size: 12px; color: #888; margin-bottom: 20px; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+  .kpi { background: #fff; border-radius: 10px; padding: 14px 16px; border: 0.5px solid #e0ddd6; }
+  .kpi .lbl { font-size: 11px; color: #888; margin-bottom: 4px; }
+  .kpi .val { font-size: 22px; font-weight: 600; }
+  .kpi .sub { font-size: 11px; color: #888; margin-top: 3px; }
+  .green { color: #1D9E75; }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .tab { padding: 7px 14px; border: 0.5px solid #d0cec6; border-radius: 8px; background: #fff; color: #666; cursor: pointer; font-size: 12px; font-weight: 500; transition: all .15s; }
+  .tab:hover { background: #f0ede8; }
+  .tab.active { background: #1a1a18; color: #fff; border-color: #1a1a18; }
+  .panel { display: none; } .panel.active { display: block; }
+  .section-label { font-size: 12px; color: #888; margin-bottom: 8px; margin-top: 18px; }
+  .section-label:first-child { margin-top: 0; }
+  .chart-wrap { position: relative; width: 100%; background: #fff; border-radius: 10px; border: 0.5px solid #e0ddd6; padding: 16px 16px 8px; margin-bottom: 6px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 10px; }
+  .legend span { display: flex; align-items: center; gap: 5px; font-size: 11px; color: #555; }
+  .legend i { width: 10px; height: 10px; border-radius: 2px; display: inline-block; flex-shrink: 0; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .insight-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .insight { background: #fff; border-radius: 10px; padding: 14px 16px; border: 0.5px solid #e0ddd6; border-left-width: 4px; }
+  .insight.good { border-left-color: #1D9E75; }
+  .insight.warn { border-left-color: #EF9F27; }
+  .insight.bad  { border-left-color: #E24B4A; }
+  .insight .tag { font-size: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; margin-bottom: 5px; }
+  .insight.good .tag { color: #1D9E75; }
+  .insight.warn .tag { color: #BA7517; }
+  .insight.bad  .tag { color: #E24B4A; }
+  .insight strong { font-size: 13px; font-weight: 600; display: block; margin-bottom: 5px; }
+  .insight p { font-size: 12px; color: #555; line-height: 1.6; }
+  .data-table { width: 100%; border-collapse: collapse; font-size: 12px; background: #fff; border-radius: 10px; overflow: hidden; border: 0.5px solid #e0ddd6; }
+  .data-table th { background: #f5f4f0; padding: 9px 12px; text-align: right; font-weight: 600; font-size: 11px; color: #555; border-bottom: 0.5px solid #e0ddd6; }
+  .data-table th:first-child { text-align: left; }
+  .data-table td { padding: 8px 12px; text-align: right; border-bottom: 0.5px solid #f0ede8; }
+  .data-table td:first-child { text-align: left; font-weight: 500; }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: #faf9f7; }
+  .pill { display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600; }
+  .pill-g { background: #EAF3DE; color: #27500A; }
+  .pill-a { background: #FAEEDA; color: #633806; }
+  .pill-r { background: #FCEBEB; color: #791F1F; }
+  @media (max-width: 700px) {
+    .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+    .two-col, .insight-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <h1>Kalshi — March 2026 Campaign Performance</h1>
+  <p class="subtitle">Weekly data normalized to daily averages &nbsp;·&nbsp; Mar 23 = partial week (5 days) &nbsp;·&nbsp; D7 ROAS for Mar 23 excluded (cohort immature) &nbsp;·&nbsp; Source: Liftoff internal data</p>
+
+  <div class="kpi-grid">
+    <div class="kpi"><div class="lbl">Total March spend</div><div class="val">$2.30M</div><div class="sub">7 active campaigns</div></div>
+    <div class="kpi"><div class="lbl">Avg daily signups</div><div class="val">545</div><div class="sub">Mar 02–16 (3 full weeks)</div></div>
+    <div class="kpi"><div class="lbl">Best deposit rate</div><div class="val green">66%</div><div class="sub">iOS – CA, week of Mar 16</div></div>
+    <div class="kpi"><div class="lbl">Best D7 ROAS</div><div class="val green">0.254x</div><div class="sub">ProductAds, week of Mar 09</div></div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="show('spend',this)">Daily Spend</button>
+    <button class="tab" onclick="show('signups',this)">Signups & Depositors</button>
+    <button class="tab" onclick="show('d1roas',this)">D1 ROAS</button>
+    <button class="tab" onclick="show('d7roas',this)">D7 ROAS</button>
+    <button class="tab" onclick="show('deprate',this)">Deposit Rate</button>
+    <button class="tab" onclick="show('table',this)">Full Data Table</button>
+    <button class="tab" onclick="show('insights',this)">Insights</button>
+  </div>
+
+  <!-- SPEND -->
+  <div id="panel-spend" class="panel active">
+    <div class="section-label">Avg daily spend per campaign ($/day) — labels show rounded value for 3 full weeks</div>
+    <div class="legend" id="leg-spend"></div>
+    <div class="chart-wrap"><div style="height:330px;position:relative"><canvas id="c-spd-line"></canvas></div></div>
+    <div class="section-label">Weekly total spend — stacked ($) — labels inside each segment</div>
+    <div class="chart-wrap"><div style="height:290px;position:relative"><canvas id="c-spd-stack"></canvas></div></div>
+  </div>
+
+  <!-- SIGNUPS -->
+  <div id="panel-signups" class="panel">
+    <div class="two-col">
+      <div>
+        <div class="section-label">Avg daily signups per campaign</div>
+        <div class="legend" id="leg-sig"></div>
+        <div class="chart-wrap"><div style="height:300px;position:relative"><canvas id="c-sig"></canvas></div></div>
+      </div>
+      <div>
+        <div class="section-label">Avg daily depositors per campaign</div>
+        <div class="chart-wrap"><div style="height:300px;position:relative"><canvas id="c-dep"></canvas></div></div>
+      </div>
+    </div>
+    <div class="section-label" style="margin-top:14px">Avg daily traders per campaign</div>
+    <div class="legend" id="leg-tr"></div>
+    <div class="chart-wrap"><div style="height:260px;position:relative"><canvas id="c-tr"></canvas></div></div>
+  </div>
+
+  <!-- D1 ROAS -->
+  <div id="panel-d1roas" class="panel">
+    <div class="two-col">
+      <div>
+        <div class="section-label">D1 ROAS weekly trend by campaign</div>
+        <div class="legend" id="leg-d1"></div>
+        <div class="chart-wrap"><div style="height:310px;position:relative"><canvas id="c-d1-line"></canvas></div></div>
+      </div>
+      <div>
+        <div class="section-label">D1 ROAS ranking — avg Mar 02–16</div>
+        <div class="chart-wrap"><div style="height:310px;position:relative"><canvas id="c-d1-rank"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- D7 ROAS -->
+  <div id="panel-d7roas" class="panel">
+    <div class="two-col">
+      <div>
+        <div class="section-label">D7 ROAS weekly trend — Mar 02, 09, 16 only</div>
+        <div class="legend" id="leg-d7"></div>
+        <div class="chart-wrap"><div style="height:310px;position:relative"><canvas id="c-d7-line"></canvas></div></div>
+      </div>
+      <div>
+        <div class="section-label">D7 ROAS ranking — avg Mar 02–16</div>
+        <div class="chart-wrap"><div style="height:310px;position:relative"><canvas id="c-d7-rank"></canvas></div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DEP RATE -->
+  <div id="panel-deprate" class="panel">
+    <div class="section-label">Deposit conversion rate per campaign per week (%)</div>
+    <div class="legend" id="leg-dr"></div>
+    <div class="chart-wrap"><div style="height:330px;position:relative"><canvas id="c-dr-line"></canvas></div></div>
+  </div>
+
+  <!-- TABLE -->
+  <div id="panel-table" class="panel">
+    <div class="section-label">All March metrics — daily averages per week</div>
+    <div style="overflow-x:auto">
+      <table class="data-table">
+        <thead>
+          <tr><th>Campaign</th><th>Week</th><th>Spend/day</th><th>Signups/day</th><th>Depositors/day</th><th>Traders/day</th><th>Dep. rate</th><th>D1 ROAS</th><th>D7 ROAS</th></tr>
+        </thead>
+        <tbody id="table-body"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- INSIGHTS -->
+  <div id="panel-insights" class="panel">
+    <div class="section-label">What is performing well</div>
+    <div class="insight-grid" style="margin-bottom:14px">
+      <div class="insight good"><div class="tag">Performing Well</div><strong>iOS – Tier 1 — most consistent at scale</strong><p>Largest budget (~$836K total). Signups flat at ~260/day across all 3 full weeks. Deposit rate improved 53% → 56% → 57% week-over-week. D7 ROAS stable at 0.039–0.043x — most reliable of any scaled campaign.</p></div>
+      <div class="insight good"><div class="tag">Performing Well</div><strong>iOS – CA — highest deposit conversion</strong><p>66% deposit rate in Mar 16 week — best of any campaign in March. ~51 signups/day with strong D7 ROAS of 0.037–0.040x. High-intent audience driving quality over quantity. Strong case for a budget increase.</p></div>
+      <div class="insight good"><div class="tag">Performing Well</div><strong>iOS – Sports — best D1 spike (Mar 16)</strong><p>D1 ROAS hit 0.051x on Mar 16 — highest single-week D1 in March. D7 improved to 0.042x the same week. Smallest budget (~$29K) but best ROAS efficiency per dollar. Underinvested relative to performance.</p></div>
+      <div class="insight good"><div class="tag">Performing Well</div><strong>ProductAds — strong D7 signal (Mar 09)</strong><p>D7 ROAS of 0.254x on Mar 09 was 6× higher than any other campaign that week. Suggests a high-value user cohort. Low spend (~$9K/wk) limits scale but warrants investigation for budget increase.</p></div>
+    </div>
+    <div class="section-label">What needs attention</div>
+    <div class="insight-grid">
+      <div class="insight bad"><div class="tag">Needs Attention</div><strong>Trending Market — ROAS collapse on scale-up</strong><p>Budget surged to $368K in Mar 16 (7× prior weeks). D1 ROAS dropped to 0.003x, D7 to 0.008x. Deposit rate fell 64% → 33%. Classic audience saturation — scaling without ROAS validation.</p></div>
+      <div class="insight bad"><div class="tag">Needs Attention</div><strong>iOS – TX — deteriorating D7 trend</strong><p>D7 ROAS fell sharply: 0.023x → 0.026x → 0.008x across March. Deposit rate is strong (up to 62%) but revenue per dollar is declining. Audience refresh or bid adjustment likely needed.</p></div>
+      <div class="insight warn"><div class="tag">Watch Closely</div><strong>iOS — spend declining, mixed signals</strong><p>Daily spend dropped $34K → $30K → $17K. D7 ROAS slipped in Mar 16 (0.022x vs 0.029x prior). Signups held at ~180/day — targeting is intact but budget is being pulled.</p></div>
+      <div class="insight warn"><div class="tag">Watch Closely</div><strong>ProductAds — D7 spike not yet confirmed</strong><p>After the 0.254x D7 spike on Mar 09, D7 fell to 0.012x on Mar 16. D1 declining since Mar 02. May be a cohort outlier — monitor Mar 16 cohort maturity before scaling budget.</p></div>
+    </div>
+  </div>
+
+</div>
+<script>
+// Unregister datalabels globally — opt-in per chart only
+Chart.unregister(ChartDataLabels);
+
+function show(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+const WK4 = ['Mar 02','Mar 09','Mar 16','Mar 23'];
+const WK3 = ['Mar 02','Mar 09','Mar 16'];
+const CAMPS = ['iOS','iOS-CA','ProductAds','iOS-Sports','iOS-TX','iOS-Tier1','TrendingMkt'];
+const LABELS = ['iOS','iOS – CA','ProductAds','iOS – Sports','iOS – TX','iOS – Tier 1','Trending Mkt'];
+const PAL = ['#378ADD','#1D9E75','#EF9F27','#D85A30','#7F77DD','#185FA5','#D4537E'];
+
+const D = {
+  iOS:          { spd:[34012,30066,17257,6297],   sgd:[180.3,173.3,186.9,41.2],  ded:[91.9,92.4,106.1,17.9],  trd:[67.4,65.4,65.3,11.6],  d1:[0.0036,0.0056,0.0129,0.0033], d7:[0.0255,0.0294,0.0217], dr:[51.0,53.3,56.8,43.5], tot:[238087,210463,120797,31483] },
+  'iOS-CA':     { spd:[10009,7468,6046,2398],     sgd:[51.7,46.6,51.1,14.8],     ded:[30.9,22.1,33.9,6.1],    trd:[22.1,16.9,22.7,4.2],   d1:[0.0076,0.0075,0.0060,0.0015], d7:[0.0404,0.0257,0.0369], dr:[59.7,47.5,66.2,41.1], tot:[70060,52273,42325,11990] },
+  ProductAds:   { spd:[1132,1306,986,394],        sgd:[10.6,7.0,10.7,0.4],       ded:[3.9,2.9,5.0,0.0],       trd:[2.4,2.1,2.9,0.0],      d1:[0.0193,0.0048,0.0025,0.0],    d7:[0.0818,0.2536,0.0117], dr:[36.5,40.8,46.7,0.0],  tot:[7921,9139,6905,1971] },
+  'iOS-Sports': { spd:[1698,1101,1055,467],       sgd:[18.6,14.9,26.4,4.4],      ded:[6.4,5.6,7.6,2.0],       trd:[4.9,3.3,5.1,1.6],      d1:[0.0079,0.0027,0.0506,0.0300], d7:[0.0331,0.0195,0.0416], dr:[34.6,37.5,28.6,45.5], tot:[11885,7706,7383,2337] },
+  'iOS-TX':     { spd:[5003,3664,3260,1211],      sgd:[24.4,21.0,30.4,8.6],      ded:[12.3,11.6,18.7,3.8],    trd:[8.0,8.4,13.0,2.8],     d1:[0.0054,0.0042,0.0036,0.0025], d7:[0.0233,0.0264,0.0083], dr:[50.3,55.1,61.5,44.2], tot:[35021,25646,22819,6057] },
+  'iOS-Tier1':  { spd:[52833,33790,27690,7244],   sgd:[259.6,259.3,261.7,48.8],  ded:[137.7,146.0,150.1,21.1], trd:[98.7,96.9,97.3,16.0],  d1:[0.0059,0.0071,0.0102,0.0044], d7:[0.0386,0.0429,0.0392], dr:[53.1,56.3,57.4,43.3], tot:[369829,236528,193831,36221] },
+  TrendingMkt:  { spd:[7175,6640,52573,16222],    sgd:[26.7,31.1,295.7,111.6],   ded:[17.0,17.7,97.7,20.2],   trd:[13.4,14.0,70.0,17.0],  d1:[0.0052,0.0168,0.0026,0.0013], d7:[0.0153,0.0655,0.0077], dr:[63.6,56.9,33.0,18.1], tot:[50223,46478,368011,81108] }
+};
+
+// Legend builder
+function makeLeg(id) {
+  const el = document.getElementById(id);
+  CAMPS.forEach((c,i) => {
+    const s = document.createElement('span');
+    s.innerHTML = `<i style="background:${PAL[i]}"></i>${LABELS[i]}`;
+    el.appendChild(s);
+  });
+}
+['leg-spend','leg-sig','leg-tr','leg-d1','leg-d7','leg-dr'].forEach(makeLeg);
+
+// Line datasets
+function lineDS(key, n) {
+  return CAMPS.map((c,i) => ({
+    label: LABELS[i],
+    data: D[c][key].slice(0, n),
+    borderColor: PAL[i], backgroundColor: 'transparent',
+    tension: 0.35, pointRadius: 5, pointHoverRadius: 7, borderWidth: 2
+  }));
+}
+
+// Shared scale options
+function yScale(cb) {
+  return { ticks: { callback: cb, font: { size: 11 }, color: '#666' }, grid: { color: 'rgba(0,0,0,0.05)' } };
+}
+const xScale = { ticks: { font: { size: 11 }, color: '#666' }, grid: { color: 'rgba(0,0,0,0.05)' } };
+
+// Point label config for line charts (only show on first 3 data points = full weeks)
+function pointDL(fmt) {
+  return {
+    align: 'top', anchor: 'end', offset: 3,
+    font: { size: 10, weight: '600' },
+    color: ctx => PAL[ctx.datasetIndex],
+    formatter: fmt,
+    display: ctx => ctx.dataIndex < 3 && fmt(ctx.dataset.data[ctx.dataIndex], ctx) !== ''
+  };
+}
+
+// ─── SPEND LINE ───────────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-spd-line'), {
+  type: 'line',
+  plugins: [ChartDataLabels],
+  data: { labels: WK4, datasets: lineDS('spd', 4) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 24 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.raw.toLocaleString() + '/day' } },
+      datalabels: pointDL(v => v > 0 ? '$' + Math.round(v/1000) + 'K' : '')
+    },
+    scales: { x: xScale, y: yScale(v => '$' + Math.round(v/1000) + 'K') }
+  }
+});
+
+// ─── SPEND STACKED BAR ────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-spd-stack'), {
+  type: 'bar',
+  plugins: [ChartDataLabels],
+  data: { labels: WK4, datasets: CAMPS.map((c,i) => ({ label: LABELS[i], data: D[c].tot, backgroundColor: PAL[i], borderRadius: 2 })) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': $' + ctx.raw.toLocaleString() } },
+      datalabels: {
+        anchor: 'center', align: 'center',
+        font: { size: 10, weight: '600' },
+        color: '#fff',
+        formatter: (v, ctx) => {
+          const total = CAMPS.reduce((s, c) => s + D[c].tot[ctx.dataIndex], 0);
+          return (v / total) > 0.05 ? '$' + Math.round(v/1000) + 'K' : '';
+        }
+      }
+    },
+    scales: {
+      x: { stacked: true, ...xScale },
+      y: { stacked: true, ...yScale(v => '$' + Math.round(v/1000) + 'K') }
+    }
+  }
+});
+
+// ─── SIGNUPS LINE ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-sig'), {
+  type: 'line', plugins: [ChartDataLabels],
+  data: { labels: WK4, datasets: lineDS('sgd', 4) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 24 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toFixed(1) + '/day' } },
+      datalabels: pointDL(v => v >= 1 ? Math.round(v) + '' : '')
+    },
+    scales: { x: xScale, y: yScale(v => v) }
+  }
+});
+
+// ─── DEPOSITORS LINE ──────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-dep'), {
+  type: 'line', plugins: [ChartDataLabels],
+  data: { labels: WK4, datasets: lineDS('ded', 4) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 24 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toFixed(1) + '/day' } },
+      datalabels: pointDL(v => v >= 1 ? Math.round(v) + '' : '')
+    },
+    scales: { x: xScale, y: yScale(v => v) }
+  }
+});
+
+// ─── TRADERS LINE ─────────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-tr'), {
+  type: 'line', plugins: [ChartDataLabels],
+  data: { labels: WK4, datasets: lineDS('trd', 4) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 24 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toFixed(1) + '/day' } },
+      datalabels: pointDL(v => v >= 1 ? Math.round(v) + '' : '')
+    },
+    scales: { x: xScale, y: yScale(v => v) }
+  }
+});
+
+// ─── D1 LINE ──────────────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-d1-line'), {
+  type: 'line', plugins: [ChartDataLabels],
+  data: { labels: WK4, datasets: lineDS('d1', 4) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 28 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toFixed(4) + 'x' } },
+      datalabels: pointDL(v => v > 0 ? v.toFixed(4) + 'x' : '')
+    },
+    scales: { x: xScale, y: yScale(v => v.toFixed(3) + 'x') }
+  }
+});
+
+// ─── D1 RANK ──────────────────────────────────────────────────────────────────
+const avgD1 = CAMPS.map(c => +(D[c].d1.slice(0,3).reduce((a,b)=>a+b,0)/3).toFixed(4));
+const sd1 = CAMPS.map((c,i) => ({ l: LABELS[i], v: avgD1[i], col: PAL[i] })).sort((a,b) => b.v - a.v);
+new Chart(document.getElementById('c-d1-rank'), {
+  type: 'bar', plugins: [ChartDataLabels],
+  data: { labels: sd1.map(s=>s.l), datasets: [{ data: sd1.map(s=>s.v), backgroundColor: sd1.map(s=>s.col), borderRadius: 4 }] },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    layout: { padding: { right: 70 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => 'Avg D1: ' + ctx.raw.toFixed(4) + 'x' } },
+      datalabels: {
+        anchor: 'end', align: 'end', offset: 6,
+        font: { size: 11, weight: '600' }, color: '#333',
+        formatter: v => v.toFixed(4) + 'x'
+      }
+    },
+    scales: {
+      x: { ticks: { callback: v => v.toFixed(3)+'x', font:{size:11}, color:'#666' }, grid:{color:'rgba(0,0,0,0.05)'} },
+      y: { ticks: { font:{size:11}, color:'#444' } }
+    }
+  }
+});
+
+// ─── D7 LINE ──────────────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-d7-line'), {
+  type: 'line', plugins: [ChartDataLabels],
+  data: { labels: WK3, datasets: lineDS('d7', 3) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 28 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toFixed(4) + 'x' } },
+      datalabels: {
+        align: 'top', anchor: 'end', offset: 3,
+        font: { size: 10, weight: '600' },
+        color: ctx => PAL[ctx.datasetIndex],
+        formatter: v => v > 0 ? v.toFixed(4) + 'x' : ''
+      }
+    },
+    scales: { x: xScale, y: yScale(v => v.toFixed(3) + 'x') }
+  }
+});
+
+// ─── D7 RANK ──────────────────────────────────────────────────────────────────
+const avgD7 = CAMPS.map(c => +(D[c].d7.reduce((a,b)=>a+b,0)/3).toFixed(4));
+const sd7 = CAMPS.map((c,i) => ({ l: LABELS[i], v: avgD7[i], col: PAL[i] })).sort((a,b) => b.v - a.v);
+new Chart(document.getElementById('c-d7-rank'), {
+  type: 'bar', plugins: [ChartDataLabels],
+  data: { labels: sd7.map(s=>s.l), datasets: [{ data: sd7.map(s=>s.v), backgroundColor: sd7.map(s=>s.col), borderRadius: 4 }] },
+  options: {
+    indexAxis: 'y', responsive: true, maintainAspectRatio: false,
+    layout: { padding: { right: 70 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => 'Avg D7: ' + ctx.raw.toFixed(4) + 'x' } },
+      datalabels: {
+        anchor: 'end', align: 'end', offset: 6,
+        font: { size: 11, weight: '600' }, color: '#333',
+        formatter: v => v.toFixed(4) + 'x'
+      }
+    },
+    scales: {
+      x: { ticks: { callback: v => v.toFixed(3)+'x', font:{size:11}, color:'#666' }, grid:{color:'rgba(0,0,0,0.05)'} },
+      y: { ticks: { font:{size:11}, color:'#444' } }
+    }
+  }
+});
+
+// ─── DEPOSIT RATE LINE ────────────────────────────────────────────────────────
+new Chart(document.getElementById('c-dr-line'), {
+  type: 'line', plugins: [ChartDataLabels],
+  data: { labels: WK4, datasets: lineDS('dr', 4) },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    layout: { padding: { top: 24 } },
+    plugins: {
+      legend: { display: false },
+      tooltip: { callbacks: { label: ctx => ctx.dataset.label + ': ' + ctx.raw.toFixed(1) + '%' } },
+      datalabels: pointDL(v => v > 0 ? v.toFixed(0) + '%' : '')
+    },
+    scales: {
+      x: xScale,
+      y: { min: 0, max: 85, ticks: { callback: v => v + '%', font:{size:11}, color:'#666' }, grid: { color:'rgba(0,0,0,0.05)' } }
+    }
+  }
+});
+
+// ─── TABLE ────────────────────────────────────────────────────────────────────
+const tbody = document.getElementById('table-body');
+const weekNames = ['Mar 02','Mar 09','Mar 16','Mar 23*'];
+const raw = {
+  iOS:          [{spd:34012,sgd:180.3,ded:91.9,trd:67.4,d1:0.0036,d7:0.0255,dr:51.0},{spd:30066,sgd:173.3,ded:92.4,trd:65.4,d1:0.0056,d7:0.0294,dr:53.3},{spd:17257,sgd:186.9,ded:106.1,trd:65.3,d1:0.0129,d7:0.0217,dr:56.8},{spd:6297,sgd:41.2,ded:17.9,trd:11.6,d1:0.0033,d7:null,dr:43.5}],
+  'iOS-CA':     [{spd:10009,sgd:51.7,ded:30.9,trd:22.1,d1:0.0076,d7:0.0404,dr:59.7},{spd:7468,sgd:46.6,ded:22.1,trd:16.9,d1:0.0075,d7:0.0257,dr:47.5},{spd:6046,sgd:51.1,ded:33.9,trd:22.7,d1:0.006,d7:0.0369,dr:66.2},{spd:2398,sgd:14.8,ded:6.1,trd:4.2,d1:0.0015,d7:null,dr:41.1}],
+  ProductAds:   [{spd:1132,sgd:10.6,ded:3.9,trd:2.4,d1:0.0193,d7:0.0818,dr:36.5},{spd:1306,sgd:7.0,ded:2.9,trd:2.1,d1:0.0048,d7:0.2536,dr:40.8},{spd:986,sgd:10.7,ded:5.0,trd:2.9,d1:0.0025,d7:0.0117,dr:46.7},{spd:394,sgd:0.4,ded:0.0,trd:0.0,d1:0.0,d7:null,dr:0.0}],
+  'iOS-Sports': [{spd:1698,sgd:18.6,ded:6.4,trd:4.9,d1:0.0079,d7:0.0331,dr:34.6},{spd:1101,sgd:14.9,ded:5.6,trd:3.3,d1:0.0027,d7:0.0195,dr:37.5},{spd:1055,sgd:26.4,ded:7.6,trd:5.1,d1:0.0506,d7:0.0416,dr:28.6},{spd:467,sgd:4.4,ded:2.0,trd:1.6,d1:0.03,d7:null,dr:45.5}],
+  'iOS-TX':     [{spd:5003,sgd:24.4,ded:12.3,trd:8.0,d1:0.0054,d7:0.0233,dr:50.3},{spd:3664,sgd:21.0,ded:11.6,trd:8.4,d1:0.0042,d7:0.0264,dr:55.1},{spd:3260,sgd:30.4,ded:18.7,trd:13.0,d1:0.0036,d7:0.0083,dr:61.5},{spd:1211,sgd:8.6,ded:3.8,trd:2.8,d1:0.0025,d7:null,dr:44.2}],
+  'iOS-Tier1':  [{spd:52833,sgd:259.6,ded:137.7,trd:98.7,d1:0.0059,d7:0.0386,dr:53.1},{spd:33790,sgd:259.3,ded:146.0,trd:96.9,d1:0.0071,d7:0.0429,dr:56.3},{spd:27690,sgd:261.7,ded:150.1,trd:97.3,d1:0.0102,d7:0.0392,dr:57.4},{spd:7244,sgd:48.8,ded:21.1,trd:16.0,d1:0.0044,d7:null,dr:43.3}],
+  TrendingMkt:  [{spd:7175,sgd:26.7,ded:17.0,trd:13.4,d1:0.0052,d7:0.0153,dr:63.6},{spd:6640,sgd:31.1,ded:17.7,trd:14.0,d1:0.0168,d7:0.0655,dr:56.9},{spd:52573,sgd:295.7,ded:97.7,trd:70.0,d1:0.0026,d7:0.0077,dr:33.0},{spd:16222,sgd:111.6,ded:20.2,trd:17.0,d1:0.0013,d7:null,dr:18.1}]
+};
+function drPill(v) {
+  if (v >= 60) return `<span class="pill pill-g">${v}%</span>`;
+  if (v >= 45) return `<span class="pill pill-a">${v}%</span>`;
+  return `<span class="pill pill-r">${v}%</span>`;
+}
+CAMPS.forEach((c, ci) => {
+  raw[c].forEach((r, wi) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${wi===0?'<strong>'+LABELS[ci]+'</strong>':''}</td><td>${weekNames[wi]}</td><td>$${r.spd.toLocaleString()}</td><td>${r.sgd.toFixed(1)}</td><td>${r.ded.toFixed(1)}</td><td>${r.trd.toFixed(1)}</td><td>${drPill(r.dr)}</td><td>${r.d1.toFixed(4)}x</td><td>${r.d7!==null?r.d7.toFixed(4)+'x':'—'}</td>`;
+    tbody.appendChild(tr);
+  });
+  const sp = document.createElement('tr');
+  sp.innerHTML = `<td colspan="9" style="padding:2px;background:#f5f4f0;border-bottom:none"></td>`;
+  tbody.appendChild(sp);
+});
+</script>
+</body>
+</html>
